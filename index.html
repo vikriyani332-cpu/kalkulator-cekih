@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#c9a84c" />
+  <meta name="description" content="Score Cekih by Sadewa Corp — Aplikasi pencatat skor kartu premium" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ScoreCekih" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="joker.ico" type="image/x-icon" />
+  <link rel="apple-touch-icon" href="joker.ico" />
+  <title>Score Cekih — Sadewa Corp</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- =====================================================
+     LOADING SCREEN
+     ===================================================== -->
+<div id="loading-screen">
+  <div class="logo-wrap">
+    <div class="logo-glow"></div>
+    <img src="joker.png" alt="Joker Logo" class="logo-img" onerror="this.style.display='none'" />
+  </div>
+  <div class="loading-title">SCORE CEKIH</div>
+  <div class="loading-sub">by Sadewa Corp</div>
+  <div class="loading-bar-wrap">
+    <div class="loading-bar"></div>
+  </div>
+  <div class="loading-status">Memulai aplikasi...</div>
+</div>
+
+<!-- =====================================================
+     TOAST CONTAINER
+     ===================================================== -->
+<div id="toast-container"></div>
+
+<!-- =====================================================
+     FIRE OVERLAY
+     ===================================================== -->
+<div id="fire-overlay">
+  <div class="fire-anim-wrap">🔥</div>
+</div>
+
+<!-- =====================================================
+     WIN OVERLAY
+     ===================================================== -->
+<div id="win-overlay">
+  <div class="win-stars-container" id="win-stars-container"></div>
+  <div class="win-title">🏆 SELAMAT! 🏆</div>
+  <div class="win-star-display">⭐</div>
+  <div class="win-player-name" id="win-player-name"></div>
+  <div id="win-stars" style="font-size:36px;z-index:1;"></div>
+  <div style="font-size:15px;color:var(--silver);z-index:1;">mendapatkan bintang!</div>
+  <button class="btn-close-win" onclick="closeWinOverlay()">LANJUT RONDE BARU</button>
+</div>
+
+<!-- =====================================================
+     MAIN APP
+     ===================================================== -->
+<div id="app">
+
+  <!-- HEADER -->
+  <header id="app-header">
+    <div class="header-inner">
+      <div class="header-logo-wrap">
+        <img src="joker.png" alt="Logo" class="header-logo" onerror="this.style.display='none'" />
+        <div>
+          <div class="header-title">SCORE CEKIH</div>
+          <div class="header-subtitle">Sadewa Corp</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-icon" id="btn-theme" onclick="toggleTheme()" title="Ganti Tema">☀️</button>
+        <button class="btn-icon" onclick="toggleFullscreen()" title="Fullscreen">⛶</button>
+        <button class="btn-icon" onclick="takeScreenshot()" title="Screenshot">📸</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================
+       PAGE: SETUP
+       ===================================================== -->
+  <div id="page-setup" class="page active">
+    <div style="padding: 20px 16px;">
+
+      <!-- Logo -->
+      <div class="setup-logo-wrap">
+        <img src="joker.png" alt="Joker" class="setup-logo" onerror="this.style.display='none'" />
+      </div>
+      <div class="setup-title">SCORE CEKIH</div>
+      <div class="setup-sub">by Sadewa Corp</div>
+
+      <!-- Player Names -->
+      <div class="setup-card">
+        <div class="setup-card-title">🎴 NAMA PEMAIN</div>
+        <div class="form-group">
+          <label class="form-label">Pemain A</label>
+          <input type="text" id="setup-player-1" class="form-input" placeholder="Masukkan nama pemain A" maxlength="20" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pemain B</label>
+          <input type="text" id="setup-player-2" class="form-input" placeholder="Masukkan nama pemain B" maxlength="20" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pemain C</label>
+          <input type="text" id="setup-player-3" class="form-input" placeholder="Masukkan nama pemain C" maxlength="20" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pemain D</label>
+          <input type="text" id="setup-player-4" class="form-input" placeholder="Masukkan nama pemain D" maxlength="20" />
+        </div>
+      </div>
+
+      <!-- Target -->
+      <div class="setup-card">
+        <div class="setup-card-title">🎯 TARGET KEMENANGAN</div>
+        <div class="target-presets">
+          <button class="target-preset-btn" data-val="500" onclick="setTarget(500)">500</button>
+          <button class="target-preset-btn" data-val="750" onclick="setTarget(750)">750</button>
+          <button class="target-preset-btn active" data-val="1000" onclick="setTarget(1000)">1000</button>
+          <button class="target-preset-btn" data-val="1500" onclick="setTarget(1500)">1500</button>
+        </div>
+        <div class="form-group" style="margin-top:12px;">
+          <label class="form-label">Custom Target</label>
+          <input type="number" id="setup-target-custom" class="form-input" placeholder="1000 (default)" min="100" max="9999" />
+        </div>
+      </div>
+
+      <!-- Start Button -->
+      <button class="btn-start" onclick="startGame()">🎮 MULAI PERMAINAN</button>
+
+    </div>
+  </div><!-- /page-setup -->
+
+  <!-- =====================================================
+       PAGE: GAME
+       ===================================================== -->
+  <div id="page-game" class="page">
+    <div style="padding: 12px 16px;">
+
+      <!-- Game Info Bar -->
+      <div class="game-info-bar">
+        <div class="info-pill">
+          <div class="label">RONDE</div>
+          <div class="value" id="info-ronde">1</div>
+        </div>
+        <div class="info-divider"></div>
+        <div class="info-pill">
+          <div class="label">PUTERAN</div>
+          <div class="value" id="info-puteran">1</div>
+        </div>
+        <div class="info-divider"></div>
+        <div class="info-pill">
+          <div class="label">TARGET</div>
+          <div class="value" id="info-target">1000</div>
+        </div>
+      </div>
+
+      <!-- Player Cards -->
+      <div id="players-grid" class="players-grid">
+        <!-- Built dynamically by buildPlayerCards() -->
+      </div>
+
+      <!-- AI Commentator -->
+      <div class="ai-comment-section">
+        <div class="ai-comment-title">🤖 AI KOMENTATOR</div>
+        <div class="ai-comment-text" id="ai-comment-text">Selamat bermain! Semoga beruntung semua!</div>
+      </div>
+
+      <!-- Burn Confirmation Section -->
+      <div class="burn-confirm-section" id="burn-confirm-section">
+        <div class="burn-confirm-title">🔥 BAKARAN TERDETEKSI!</div>
+        <div class="burn-candidates-list" id="burn-candidates-list"></div>
+        <button class="btn-confirm-burn" id="btn-confirm-burn" onclick="confirmBurns()">🔥 KONFIRMASI BAKAR</button>
+        <button class="btn-cancel-burn" onclick="cancelBurns()">✕ Batalkan Bakaran</button>
+      </div>
+
+      <!-- Score Input Section -->
+      <div class="score-input-section">
+        <div class="score-input-title">✏️ INPUT SKOR PUTERAN</div>
+        <div id="score-inputs-grid" class="score-inputs-grid">
+          <!-- Built dynamically by buildScoreInputs() -->
+        </div>
+        <div class="action-btns">
+          <button class="btn-save" onclick="savePuteran()">💾 SIMPAN PUTERAN</button>
+          <button class="btn-undo" onclick="undo()">↩️ UNDO</button>
+        </div>
+      </div>
+
+      <!-- TAB NAVIGATION -->
+      <div class="tab-nav">
+        <button class="tab-btn active" data-tab="ranking" onclick="switchTab('ranking')">🏆 Ranking</button>
+        <button class="tab-btn" data-tab="history" onclick="switchTab('history')">📜 History</button>
+        <button class="tab-btn" data-tab="achievement" onclick="switchTab('achievement')">🏅 Achievement</button>
+        <button class="tab-btn" data-tab="stats" onclick="switchTab('stats')">📊 Statistik</button>
+        <button class="tab-btn" data-tab="archive" onclick="switchTab('archive')">🗂️ Arsip</button>
+        <button class="tab-btn" data-tab="chart" onclick="switchTab('chart')">📈 Grafik</button>
+      </div>
+
+      <!-- TAB CONTENTS -->
+      <div id="tab-ranking" class="tab-content active">
+        <div id="ranking-list" class="ranking-list"></div>
+      </div>
+
+      <div id="tab-history" class="tab-content">
+        <div id="history-list" class="history-list"></div>
+      </div>
+
+      <div id="tab-achievement" class="tab-content">
+        <div id="achievement-grid" class="achievement-grid"></div>
+      </div>
+
+      <div id="tab-stats" class="tab-content">
+        <div id="stats-container"></div>
+      </div>
+
+      <div id="tab-archive" class="tab-content">
+        <div id="archive-list" class="archive-list"></div>
+      </div>
+
+      <div id="tab-chart" class="tab-content">
+        <div class="chart-wrap">
+          <canvas id="score-chart"></canvas>
+          <div id="chart-legend" class="chart-legend"></div>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /page-game -->
+
+  <!-- =====================================================
+       PAGE: NEW ROUND
+       ===================================================== -->
+  <div id="page-new-round" class="page">
+    <div style="padding: 20px 16px;">
+
+      <!-- Complete Banner -->
+      <div class="round-complete-banner">
+        <div class="round-complete-title" id="round-complete-ronde">Ronde Selesai!</div>
+        <div class="round-winner-display" id="round-winner-display">Pemenang Ronde:</div>
+        <div class="round-winner-name" id="round-winner-name"></div>
+      </div>
+
+      <!-- Setup New Round -->
+      <div class="setup-card">
+        <div class="setup-card-title">🎴 SETUP RONDE BARU</div>
+        <div class="form-group">
+          <label class="form-label">Pemain 1</label>
+          <input type="text" id="new-round-player-0" class="form-input" placeholder="Nama pemain" maxlength="20" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pemain 2</label>
+          <input type="text" id="new-round-player-1" class="form-input" placeholder="Nama pemain" maxlength="20" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pemain 3</label>
+          <input type="text" id="new-round-player-2" class="form-input" placeholder="Nama pemain" maxlength="20" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pemain 4</label>
+          <input type="text" id="new-round-player-3" class="form-input" placeholder="Nama pemain" maxlength="20" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Target Kemenangan</label>
+          <input type="number" id="new-round-target" class="form-input" placeholder="1000" min="100" max="9999" />
+        </div>
+      </div>
+
+      <button class="btn-start" onclick="startNewRound()">🎮 MULAI RONDE BARU</button>
+
+      <!-- Stats Summary -->
+      <div class="setup-card" style="margin-top:16px;">
+        <div class="setup-card-title">📊 REKAP KESELURUHAN</div>
+        <div id="new-round-stats"></div>
+      </div>
+
+    </div>
+  </div><!-- /page-new-round -->
+
+</div><!-- /app -->
+
+<!-- =====================================================
+     BOTTOM BAR — RESET GAME
+     ===================================================== -->
+<div class="bottom-bar" id="bottom-bar-reset" style="display:none;">
+  <button class="btn-reset" onclick="confirmReset()">🗑️ RESET GAME</button>
+</div>
+
+<!-- =====================================================
+     MODAL: RESET CONFIRM
+     ===================================================== -->
+<div class="modal-overlay" id="modal-reset">
+  <div class="modal-box">
+    <div class="modal-title">🗑️ Reset Game?</div>
+    <div class="modal-body">
+      <p>Reset akan menghapus ronde aktif, skor, dan history.<br/>
+      Statistik permanen, bintang, dan arsip pemain tetap tersimpan.</p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="document.getElementById('modal-reset').classList.remove('active')">Batal</button>
+      <button class="btn-modal-confirm" onclick="executeReset()">Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- =====================================================
+     MODAL: EDIT NAME
+     ===================================================== -->
+<div class="modal-overlay" id="modal-edit-name">
+  <div class="modal-box">
+    <div class="modal-title">✏️ Edit Nama Pemain</div>
+    <div class="modal-body">
+      <input type="text" id="edit-name-input" class="modal-input" placeholder="Nama baru" maxlength="20" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="document.getElementById('modal-edit-name').classList.remove('active')">Batal</button>
+      <button class="btn-modal-confirm" onclick="saveEditName()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+
+</body>
+</html>
